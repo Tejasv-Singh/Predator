@@ -82,3 +82,17 @@ async function freshJwt(state) {
   if (!state.agentJwt || jwtExp(state.agentJwt) - Math.floor(Date.now() / 1000) < 600) await siweLogin(state);
   return state.agentJwt;
 }
+
+// ── ABIs ────────────────────────────────────────────────────────────────────
+const TRADER_ABI = [
+  'function tradeViaFactory(address factory,(bytes signature,bytes data,uint256 expiresAt,uint256 nonce) signature,(uint160 sqrtPriceLimit,uint256 minAmountOut) tradeLimits,uint256 ethValue) external',
+  'function approveFactory(address token, uint256 amount) external',
+];
+const ROLES_ABI = [
+  'function execTransactionWithRole(address to,uint256 value,bytes data,uint8 operation,bytes32 roleKey,bool shouldRevert) returns (bool)',
+];
+const ERC20_ABI = [
+  'function balanceOf(address) view returns (uint256)',
+  'function allowance(address,address) view returns (uint256)',
+];
+const traderIface = new ethers.Interface(TRADER_ABI);

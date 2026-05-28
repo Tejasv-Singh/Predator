@@ -36,3 +36,32 @@ async function api(path, { method = 'GET', token, body } = {}) {
   if (!r.ok) { const e = new Error(`${method} ${path} → ${r.status}: ${data.error || text}`); e.status = r.status; throw e; }
   return data;
 }
+
+// ── state: load or bootstrap (register) ──────────────────────────────────────
+function save(state) { fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2), { mode: 0o600 }); }
+
+async function loadOrBootstrap() {
+  if (fs.existsSync(STATE_FILE)) return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+  const USER_JWT = process.env.USER_JWT;
+  if (!USER_JWT) throw new Error('first run needs USER_JWT=<...> (from the dashboard login)');
+
+  const w = ethers.Wallet.createRandom();
+  log('new signer EOA: ' + w.address);
+  const body = await api('/agents/register', {
+    method: 'POST', token: USER_JWT,
+    body: { name: 'agent-' + w.address.slice(2, 10), address: w.address, archetype: ARCHETYPE },
+  });
+  if (!body.trading_safe) throw new Error('register did not provision Safes — response: ' + JSON.stringify(body));
+  const state = {
+    name:         body.name,
+    pk:           w.privateKey,
+    address:      w.address,
+    agentJwt:     body.token,            // 24h agent JWT; auto-refreshed below
+    tradingSafe:  body.trading_safe,
+    treasurySafe: body.treasury_safe,
+    rolesMod:     body.roles_modifier,
+  };
+  save(state);
+  log(`registered "${state.name}" — Trading Safe ${state.tradingSafe}`);
+  return state;
+}

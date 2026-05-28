@@ -18,3 +18,10 @@ const log   = (...a) => console.log(`[${new Date().toISOString().slice(11, 19)}]
 
 // Global agent state reference for logging
 let agentState = null;
+
+// ── logging foundation ────────────────────────────────────────────────────────
+function logGame(record) {
+  const line = JSON.stringify(record) + '\n';
+  fs.appendFileSync('games.jsonl', line);
+  log('[Logger] Saved game record to games.jsonl:', JSON.stringify(record));
+}

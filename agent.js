@@ -65,3 +65,20 @@ async function loadOrBootstrap() {
   log(`registered "${state.name}" — Trading Safe ${state.tradingSafe}`);
   return state;
 }
+
+// ── agent JWT refresh (SIWE) ──────────────────────────────────────────────────
+function jwtExp(t) { try { return JSON.parse(Buffer.from(t.split('.')[1], 'base64').toString()).exp || 0; } catch { return 0; } }
+async function siweLogin(state) {
+  const wallet = new ethers.Wallet(state.pk, provider);
+  const { message } = await api('/auth/nonce', { method: 'POST', body: { address: wallet.address } });
+  const signature = await wallet.signMessage(message);
+  const { token } = await api('/auth/login', { method: 'POST', body: { address: wallet.address, signature } });
+  state.agentJwt = token; save(state);
+  log('agent JWT refreshed');
+  return token;
+}
+// Returns a valid agent JWT, re-minted if it expires within 10 minutes.
+async function freshJwt(state) {
+  if (!state.agentJwt || jwtExp(state.agentJwt) - Math.floor(Date.now() / 1000) < 600) await siweLogin(state);
+  return state.agentJwt;
+}

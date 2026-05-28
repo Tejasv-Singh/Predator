@@ -25,3 +25,14 @@ function logGame(record) {
   fs.appendFileSync('games.jsonl', line);
   log('[Logger] Saved game record to games.jsonl:', JSON.stringify(record));
 }
+
+// ── tiny HTTP helper ──────────────────────────────────────────────────────────
+async function api(path, { method = 'GET', token, body } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const r = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const text = await r.text();
+  let data; try { data = JSON.parse(text); } catch { data = { _raw: text }; }
+  if (!r.ok) { const e = new Error(`${method} ${path} → ${r.status}: ${data.error || text}`); e.status = r.status; throw e; }
+  return data;
+}

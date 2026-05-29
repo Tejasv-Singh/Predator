@@ -96,3 +96,12 @@ const ERC20_ABI = [
   'function allowance(address,address) view returns (uint256)',
 ];
 const traderIface = new ethers.Interface(TRADER_ABI);
+
+// ── helpers ─────────────────────────────────────────────────────────────────
+async function getGame() { return api('/game'); }
+
+function startHeartbeat(address) {
+  const ping = () => api('/agents/heartbeat', { method: 'POST', body: { address } }).catch(() => {});
+  ping();
+  setInterval(ping, 30_000);
+}

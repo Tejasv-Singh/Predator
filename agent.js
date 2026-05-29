@@ -121,3 +121,13 @@ function makeExec(state) {
     return next;
   };
 }
+
+// Sign a buy/sell via the platform signer (agent JWT auth).
+async function getSwapSig(state, tokenAddress, amountIn, isBuy) {
+  const call = (token) => api('/skill/swap', {
+    method: 'POST', token,
+    body: { tokenAddress, amountIn: amountIn.toString(), isBuy },
+  });
+  try { return await call(await freshJwt(state)); }
+  catch (e) { if (e.status === 401) return call(await siweLogin(state)); throw e; }
+}

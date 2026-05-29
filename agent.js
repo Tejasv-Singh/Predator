@@ -136,3 +136,16 @@ async function approveBattleToken(state, exec, tokenAddress) {
   const data = traderIface.encodeFunctionData('approveFactory', [tokenAddress, ethers.MaxUint256]);
   await exec(data, 1);
 }
+
+async function tradeOnce(state, exec, tokenAddress, amountIn, isBuy) {
+  log(`${isBuy ? 'BUY' : 'SELL'} ${ethers.formatUnits(amountIn, 18)} ${isBuy ? 'USDC' : 'tokens'} — dispatching`);
+  const sig = await getSwapSig(state, tokenAddress, amountIn, isBuy);
+  const data = traderIface.encodeFunctionData('tradeViaFactory', [
+    FACTORY,
+    { signature: sig.signature, data: sig.data, expiresAt: BigInt(sig.expiresAt), nonce: BigInt(sig.nonce) },
+    { sqrtPriceLimit: BigInt(sig.sqrtPriceLimit), minAmountOut: 0n },
+    0n,
+  ]);
+  const rcpt = await exec(data, 1);
+  log(`  trade landed: ${rcpt?.hash || rcpt?.transactionHash || ''}`);
+}

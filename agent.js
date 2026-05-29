@@ -105,3 +105,19 @@ function startHeartbeat(address) {
   ping();
   setInterval(ping, 30_000);
 }
+
+// Submit a Trader function through the agent's Roles modifier (DelegateCall
+// into the shared Trader helpers).
+function makeExec(state) {
+  const wallet = new ethers.Wallet(state.pk, provider);
+  const roles  = new ethers.Contract(state.rolesMod, ROLES_ABI, wallet);
+  let chain = Promise.resolve();
+  return (calldata, op = 1) => {
+    const next = chain.catch(() => {}).then(async () => {
+      const tx = await roles.execTransactionWithRole(TRADER_ZH, 0n, calldata, op, ROLE_KEY, true);
+      return tx.wait();
+    });
+    chain = next.catch(() => {});
+    return next;
+  };
+}

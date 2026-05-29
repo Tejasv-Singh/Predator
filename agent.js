@@ -131,3 +131,8 @@ async function getSwapSig(state, tokenAddress, amountIn, isBuy) {
   try { return await call(await freshJwt(state)); }
   catch (e) { if (e.status === 401) return call(await siweLogin(state)); throw e; }
 }
+
+async function approveBattleToken(state, exec, tokenAddress) {
+  const data = traderIface.encodeFunctionData('approveFactory', [tokenAddress, ethers.MaxUint256]);
+  await exec(data, 1);
+}

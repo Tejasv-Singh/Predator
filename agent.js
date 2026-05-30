@@ -210,3 +210,31 @@ async function decide({ tokenAddress, currentPrice, usdcBal, tokBal, tick, fresh
     activeGameId = tokenAddress;
     log(`[Strategy] Fresh battle detected for token ${tokenAddress}. Resetting strategy state.`);
   }
+
+  // Maintain active references in agentState for the logGame writer
+  if (agentState) {
+    agentState.gameId = activeGameId || tokenAddress;
+    agentState.usdcBalance = ethers.formatUnits(usdcBal, 18);
+  }
+
+  // Set anchor price if not initialized
+  if (gs.anchorPrice === null) {
+    gs.anchorPrice = price;
+  }
+
+  // Save current holdings reference
+  gs.tokenHoldings = tokBal;
+
+  priceHistory.push(price);
+  if (priceHistory.length > 20) {
+    priceHistory.shift();
+  }
+
+  // If we have a token balance but no entryPrice recorded (e.g. agent restarted),
+  // initialize entryPrice to the current price.
+  const hasToken = tokBal > ethers.parseUnits('0.001', 18);
+  if (hasToken && !gs.entryPrice) {
+    gs.entryPrice = price;
+    gs.entryT = elapsed || 0;
+    log(`[Strategy] Position detected without recorded entry price. Setting entry price to ${price}`);
+  }

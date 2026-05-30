@@ -149,3 +149,17 @@ async function tradeOnce(state, exec, tokenAddress, amountIn, isBuy) {
   const rcpt = await exec(data, 1);
   log(`  trade landed: ${rcpt?.hash || rcpt?.transactionHash || ''}`);
 }
+
+// ── strategy: Momentum / Trend-Following ────────────────────────────────────
+let priceHistory = [];
+let cumulativeBuys = 0n;
+let activeGameId = null;
+
+let gs = {
+  anchorPrice: null,
+  entryPrice: null,
+  entryT: null,
+  exitPrice: null,
+  realizedPnl: 0,
+  tokenHoldings: 0n,
+};

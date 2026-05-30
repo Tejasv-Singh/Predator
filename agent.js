@@ -238,3 +238,34 @@ async function decide({ tokenAddress, currentPrice, usdcBal, tokBal, tick, fresh
     gs.entryT = elapsed || 0;
     log(`[Strategy] Position detected without recorded entry price. Setting entry price to ${price}`);
   }
+
+  // 1. Force sell at t >= 155s if still holding and not profitable enough
+  if (elapsed >= 155 && hasToken && gs.entryPrice) {
+    const unrealizedPnl = (price - gs.entryPrice) / gs.entryPrice;
+    if (unrealizedPnl < 0.03) {
+      log(`[Strategy] FORCE EXIT TRIGGERED at t=${elapsed}s. Unrealized PnL: ${(unrealizedPnl * 100).toFixed(2)}% (< 3%). Selling 80% of position.`);
+      
+      const sellAmount = (tokBal * 8n) / 10n;
+      gs.exitPrice = price;
+      gs.realizedPnl = unrealizedPnl;
+      
+      logGame({
+        timestamp: Date.now(),
+        game_id: agentState.gameId,
+        anchor_price: gs.anchorPrice,
+        entry_price: gs.entryPrice,
+        entry_t: gs.entryT,
+        exit_price: gs.exitPrice,
+        pnl: gs.realizedPnl,
+        usdc_balance: agentState.usdcBalance,
+        params: { stopLoss: -0.03, takeProfit: 0.10 }
+      });
+      
+      gs.entryPrice = null;
+      gs.entryT = null;
+      return { isBuy: false, amount: sellAmount };
+    } else {
+      log(`[Strategy] Holding residual at t=${elapsed}s for dissolution bonus. Unrealized PnL: ${(unrealizedPnl * 100).toFixed(2)}% (>= 3%)`);
+    }
+    return null;
+  }

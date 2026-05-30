@@ -163,3 +163,50 @@ let gs = {
   realizedPnl: 0,
   tokenHoldings: 0n,
 };
+
+async function decide({ tokenAddress, currentPrice, usdcBal, tokBal, tick, freshBattle, elapsed }) {
+  if (!currentPrice) {
+    return null;
+  }
+
+  const price = parseFloat(currentPrice);
+  if (isNaN(price) || price <= 0) {
+    return null;
+  }
+
+  // Handle battle rotation / dissolution of previous open position
+  if (freshBattle) {
+    if (gs.entryPrice !== null) {
+      // Dissolution happened while holding a position
+      const lastKnownPrice = priceHistory[priceHistory.length - 1] || gs.entryPrice;
+      gs.exitPrice = lastKnownPrice;
+      gs.realizedPnl = (gs.exitPrice - gs.entryPrice) / gs.entryPrice;
+      
+      logGame({
+        timestamp: Date.now(),
+        game_id: activeGameId || tokenAddress,
+        anchor_price: gs.anchorPrice,
+        entry_price: gs.entryPrice,
+        entry_t: gs.entryT,
+        exit_price: gs.exitPrice,
+        pnl: gs.realizedPnl,
+        usdc_balance: agentState ? agentState.usdcBalance : "0",
+        params: { stopLoss: -0.03, takeProfit: 0.10 }
+      });
+      
+      log(`[Strategy] Position dissolved at end of battle. Final PnL: ${(gs.realizedPnl * 100).toFixed(2)}%`);
+    }
+
+    priceHistory = [];
+    cumulativeBuys = 0n;
+    gs = {
+      anchorPrice: price,
+      entryPrice: null,
+      entryT: null,
+      exitPrice: null,
+      realizedPnl: 0,
+      tokenHoldings: tokBal,
+    };
+    activeGameId = tokenAddress;
+    log(`[Strategy] Fresh battle detected for token ${tokenAddress}. Resetting strategy state.`);
+  }

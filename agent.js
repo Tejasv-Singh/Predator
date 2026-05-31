@@ -322,3 +322,35 @@ async function decide({ tokenAddress, currentPrice, usdcBal, tokBal, tick, fresh
 
     return null;
   }
+
+  // 3. If we don't have a position, check buy conditions
+  if (!hasToken) {
+    // We need at least 3 historical price ticks to identify a trend
+    if (priceHistory.length < 3) {
+      return null;
+    }
+
+    const prevPrice = priceHistory[priceHistory.length - 3];
+    const priceChange = (price - prevPrice) / prevPrice;
+
+    // Trigger BUY if the price has increased by at least 1.5% over the last 3 ticks
+    if (priceChange >= 0.015) {
+      // Scaled up trade size to 950 USDC to utilize 1000 USDC balance
+      const BUY_AMOUNT_USDC = 950;
+      const buyAmount = ethers.parseUnits(BUY_AMOUNT_USDC.toString(), 18);
+      const buyLimit = ethers.parseUnits('1000', 18);
+      
+      // Ensure we have enough USDC and haven't exceeded the 100 USDC buy cap
+      if (usdcBal >= buyAmount && cumulativeBuys + buyAmount <= buyLimit) {
+        log(`[Strategy] BUY TRIGGERED. Price increased by ${(priceChange * 100).toFixed(2)}% (from ${prevPrice} to ${price}). Buying 10 USDC worth.`);
+        gs.entryPrice = price;
+        gs.entryT = elapsed || 0;
+        cumulativeBuys += buyAmount;
+        return { isBuy: true, amount: buyAmount };
+      } else {
+        log(`[Strategy] Buy signal ignored. USDC Balance: ${ethers.formatUnits(usdcBal, 18)}, Cumulative Buys: ${ethers.formatUnits(cumulativeBuys, 18)}`);
+      }
+    }
+  }
+
+  return null;

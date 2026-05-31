@@ -297,3 +297,28 @@ async function decide({ tokenAddress, currentPrice, usdcBal, tokBal, tick, fresh
       gs.entryT = null;
       return { isBuy: false, amount: tokBal };
     }
+
+    if (change >= 0.10) {
+      log(`[Strategy] TAKE PROFIT TRIGGERED (+10% limit reached: ${changePct}%). Selling all tokens.`);
+      gs.exitPrice = price;
+      gs.realizedPnl = change;
+      
+      logGame({
+        timestamp: Date.now(),
+        game_id: agentState.gameId,
+        anchor_price: gs.anchorPrice,
+        entry_price: gs.entryPrice,
+        entry_t: gs.entryT,
+        exit_price: gs.exitPrice,
+        pnl: gs.realizedPnl,
+        usdc_balance: agentState.usdcBalance,
+        params: { stopLoss: -0.03, takeProfit: 0.10 }
+      });
+      
+      gs.entryPrice = null;
+      gs.entryT = null;
+      return { isBuy: false, amount: tokBal };
+    }
+
+    return null;
+  }

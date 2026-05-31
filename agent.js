@@ -354,3 +354,20 @@ async function decide({ tokenAddress, currentPrice, usdcBal, tokBal, tick, fresh
   }
 
   return null;
+}
+
+// ── main loop ───────────────────────────────────────────────────────────────
+async function main() {
+  log('Main loop entered. Loading state...');
+  const state = await loadOrBootstrap();
+  agentState = state;
+  log(`State loaded: ${state.name} (${state.address})`);
+
+  const exec  = makeExec(state);
+  log('Starting liveness heartbeat...');
+  startHeartbeat(state.address);
+
+  const usdc = new ethers.Contract(USDC, ERC20_ABI, provider);
+  let lastToken = null;
+  let tick = 0;
+  let tradeInFlight = false;

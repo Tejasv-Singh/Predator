@@ -371,3 +371,20 @@ async function main() {
   let lastToken = null;
   let tick = 0;
   let tradeInFlight = false;
+
+  log('Starting main game state polling loop...');
+  while (true) {
+    let game;
+    try { game = await getGame(); } catch { await sleep(3000); continue; }
+    if (!game.tradingOpen) { await sleep(2000); continue; }
+
+    const tokenAddress = game.token.address;
+    const freshBattle = tokenAddress !== lastToken;
+    if (freshBattle) {
+      log(`New battle token address: ${tokenAddress}`);
+      // Approve the new battle token so a later sell can settle.
+      try {
+        await approveBattleToken(state, exec, tokenAddress);
+        log(`Successfully approved battle token: ${tokenAddress}`);
+      } catch (e) { log('battle setup err:', e.shortMessage || e.message); await sleep(2000); continue; }
+      lastToken = tokenAddress;

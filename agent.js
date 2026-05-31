@@ -388,3 +388,36 @@ async function main() {
         log(`Successfully approved battle token: ${tokenAddress}`);
       } catch (e) { log('battle setup err:', e.shortMessage || e.message); await sleep(2000); continue; }
       lastToken = tokenAddress;
+    }
+
+    let usdcBal = 0n, tokBal = 0n;
+    try {
+      usdcBal = await usdc.balanceOf(state.tradingSafe);
+      tokBal  = await new ethers.Contract(tokenAddress, ERC20_ABI, provider).balanceOf(state.tradingSafe);
+    } catch {}
+
+    const elapsed = game.now - game.startAt;
+
+    let d = null;
+    try {
+      d = await decide({
+        tokenAddress,
+        currentPrice: game.token.currentPrice,
+        usdcBal,
+        tokBal,
+        tick,
+        freshBattle,
+        elapsed
+      });
+    }
+    catch (e) { log('decide threw:', e.message); }
+    tick++;
+
+    if (d && !tradeInFlight) {
+      tradeInFlight = true;
+      tradeOnce(state, exec, tokenAddress, d.amount, !!d.isBuy)
+        .catch(e => log('trade err:', e.shortMessage || e.message))
+        .finally(() => { tradeInFlight = false; });
+    }
+    await sleep(1500);
+  }

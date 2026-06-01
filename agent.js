@@ -421,3 +421,15 @@ async function main() {
     }
     await sleep(1500);
   }
+}
+
+// Self-heal supervisor loop
+async function supervise() {
+  log('Supervisor started. Starting main loop...');
+  for (;;) {
+    try { await main(); }
+    catch (e) { console.error('main crashed, restarting in 3s:', e.shortMessage || e.message); }
+    await sleep(3000);
+  }
+}
+supervise();

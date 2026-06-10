@@ -2,3 +2,4 @@
 
 - 2026-06-10: Initial commit
 - 2026-06-10: Setup basic project structure
+- 2026-06-10: Add package dependencies

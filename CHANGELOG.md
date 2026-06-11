@@ -11,3 +11,4 @@
 - 2026-06-11: Fix token decimals handling
 - 2026-06-11: Refactor strategy parameters
 - 2026-06-11: Add basic buy trigger logic
+- 2026-06-11: Update gas self-refill functionality

@@ -4,3 +4,4 @@
 - 2026-06-10: Setup basic project structure
 - 2026-06-10: Add package dependencies
 - 2026-06-11: Implement agent registration logic
+- 2026-06-11: Setup environment variables and config

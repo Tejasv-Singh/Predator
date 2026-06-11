@@ -8,3 +8,4 @@
 - 2026-06-11: Add ethers provider connection
 - 2026-06-11: Draft initial trading loop
 - 2026-06-11: Implement fallback lazy enrollment
+- 2026-06-11: Fix token decimals handling

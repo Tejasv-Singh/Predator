@@ -17,3 +17,4 @@
 - 2026-06-12: Decode Trade events for price feed
 - 2026-06-12: Implement on-chain implied pricing
 - 2026-06-12: Add stop loss and take profit handling
+- 2026-06-12: Handle battle rotation properly

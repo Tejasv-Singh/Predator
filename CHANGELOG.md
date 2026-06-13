@@ -22,3 +22,4 @@
 - 2026-06-13: Add debug scripts for price analysis
 - 2026-06-13: Fix fill price extraction
 - 2026-06-13: Improve error handling on trade revert
+- 2026-06-13: Add staticCall simulation fallback

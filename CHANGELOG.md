@@ -25,3 +25,4 @@
 - 2026-06-13: Add staticCall simulation fallback
 - 2026-06-13: Refine conservative trading parameters
 - 2026-06-13: Update documentation and walkthrough
+- 2026-06-13: Clean up unused variables

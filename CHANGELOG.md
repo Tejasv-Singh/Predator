@@ -19,3 +19,4 @@
 - 2026-06-12: Add stop loss and take profit handling
 - 2026-06-12: Handle battle rotation properly
 - 2026-06-13: Update logging system
+- 2026-06-13: Add debug scripts for price analysis
